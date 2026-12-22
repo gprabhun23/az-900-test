@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>AZ-900 flashcards</title>
-<meta name="claude:search" content="Interactive flashcard trainer for the Microsoft AZ-900 Azure Fundamentals exam with 1,440 question and answer cards. Pick a deck by exam topic, tap to reveal each answer, mark it Got it or Review again, and missed cards come back until learned. Works like a spaced-repetition study app; progress is remembered in the browser.">
+<title>Azure exam flashcards</title>
+<meta name="claude:search" content="Interactive flashcard trainer for the Microsoft AZ-900 Azure Fundamentals exam with 1,988 question and answer cards for AZ-900 and AI-901. Pick a deck by exam topic, tap to reveal each answer, mark it Got it or Review again, and missed cards come back until learned. Works like a spaced-repetition study app; progress is remembered in the browser.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -104,30 +104,36 @@ h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mu
 <div class="wrap" id="app"><p class="sub">Loading cards…</p></div>
 <script>
 (function(){
-var GROUPS=[
+var GROUPS_BY={az:[
  {name:"Cloud concepts",weight:"25–30% of exam",parts:[1,2]},
  {name:"Azure architecture and services",weight:"35–40% of exam",parts:[3,4,5,6,7]},
  {name:"Management and governance",weight:"30–35% of exam",parts:[8,9,10,11]},
  {name:"Mixed scenarios",weight:"all topics",parts:[12]},
  {name:"Extra practice",weight:"traps and gap fillers",parts:[13]}
-];
-var PART_NAMES={1:"Cloud computing basics",2:"Benefits and service types",3:"Core architecture",4:"Compute services",5:"Networking",6:"Storage and migration",7:"Identity, access, security",8:"Cost management",9:"Governance and compliance",10:"Managing and deploying",11:"Monitoring tools",12:"Exam-style scenarios",13:"Traps, acronyms, SLAs, support"};
+],ai:[
+ {name:"Identify AI concepts and capabilities",weight:"40–45% of exam",parts:[101,102]},
+ {name:"Implement AI solutions with Microsoft Foundry",weight:"55–60% of exam",parts:[103,104]},
+ {name:"Mixed review",weight:"traps, acronyms, scenarios",parts:[105]}
+]};
+var EXAMS={az:"AZ-900",ai:"AI-901"};
+var PART_NAMES={1:"Cloud computing basics",2:"Benefits and service types",3:"Core architecture",4:"Compute services",5:"Networking",6:"Storage and migration",7:"Identity, access, security",8:"Cost management",9:"Governance and compliance",10:"Managing and deploying",11:"Monitoring tools",12:"Exam-style scenarios",13:"Traps, acronyms, SLAs, support",101:"Responsible AI and models",102:"AI workloads",103:"Foundry: apps and agents",104:"Foundry: text, speech, vision, extraction",105:"Traps, acronyms, review"};
 var KEY="az900-flashcards-v1";
 var cards=[],byId={},state={known:{},missed:{}};
 var app=document.getElementById("app");
-var opts={shuffle:true,hideKnown:true,mode:"flash"};
+var opts={shuffle:true,hideKnown:true,mode:"flash",exam:"az"};
+function pool(){return cards.filter(function(c){return c.e===opts.exam})}
 var sess=null;
 
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.known&&s.missed)state=s;var o=JSON.parse(localStorage.getItem(KEY+"-o")||"null");if(o)opts=o}catch(e){}}
 function save(){state.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(KEY+"-o",JSON.stringify(opts))}catch(e){}schedulePush()}
 var cloud={doc:null,ready:false,timer:null,status:"Saved in this browser only"};
 function setStatus(s){cloud.status=s;var e=document.getElementById("syncs");if(e)e.textContent=s}
-function toCloud(){return{known:Object.keys(state.known).map(Number),missed:Object.keys(state.missed).map(Number),mode:opts.mode,shuffle:!!opts.shuffle,hideKnown:!!opts.hideKnown,t:state.t||0}}
+function toCloud(){return{known:Object.keys(state.known).map(Number),missed:Object.keys(state.missed).map(Number),mode:opts.mode,exam:opts.exam,shuffle:!!opts.shuffle,hideKnown:!!opts.hideKnown,t:state.t||0}}
 function schedulePush(){if(!cloud.ready)return;clearTimeout(cloud.timer);cloud.timer=setTimeout(push,1200)}
 function push(){setStatus("Saving to your account…");cloud.doc.set(toCloud()).then(function(){setStatus("Synced to your account")},function(){setStatus("Could not sync. Saved in this browser.")})}
 function adopt(d){
   state.known={};state.missed={};(d.known||[]).forEach(function(i){state.known[i]=1});(d.missed||[]).forEach(function(i){state.missed[i]=1});
-  if(d.mode)opts.mode=d.mode;if(typeof d.shuffle==="boolean")opts.shuffle=d.shuffle;if(typeof d.hideKnown==="boolean")opts.hideKnown=d.hideKnown;
+  if(d.mode)opts.mode=d.mode;if(d.exam&&EXAMS[d.exam])opts.exam=d.exam;if(typeof d.shuffle==="boolean")opts.shuffle=d.shuffle;if(typeof d.hideKnown==="boolean")opts.hideKnown=d.hideKnown;
   state.t=d.t||0;try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(KEY+"-o",JSON.stringify(opts))}catch(e){}}
 async function initCloud(){
   try{
@@ -153,10 +159,14 @@ function partCards(p){return cards.filter(function(c){return c.p===p})}
 
 function home(){
   sess=null;app.textContent="";
-  var all=stats(cards);
-  var h=el("div");h.appendChild(el("h1",null,"AZ-900 flashcards"));
+  var all=stats(pool());
+  var h=el("div");h.appendChild(el("h1",null,EXAMS[opts.exam]+" flashcards"));
   h.appendChild(el("p","sub","Study as flashcards or pick from options. Missed cards come back until you know them."));
   app.appendChild(h);
+  var eg=el("div","seg");
+  Object.keys(EXAMS).forEach(function(k){var b=el("button",null,EXAMS[k]);b.setAttribute("aria-pressed",opts.exam===k?"true":"false");
+    b.onclick=function(){opts.exam=k;save();home()};eg.appendChild(b)});
+  app.appendChild(eg);
   var sg=el("div","seg");
   [["flash","Flashcards"],["mc","Multiple choice"]].forEach(function(m){
     var b=el("button",null,m[1]);b.setAttribute("aria-pressed",opts.mode===m[0]?"true":"false");
@@ -169,9 +179,9 @@ function home(){
 
   var q=el("div","quick");
   var b1=el("button","btn primary");b1.innerHTML="<b>Quick round</b><span>20 cards you haven't learned</span>";
-  b1.onclick=function(){var pool=cards.filter(function(c){return !state.known[c.id]});start("Quick round",shuffle(pool.slice()).slice(0,20),true)};
+  b1.onclick=function(){var pl=pool().filter(function(c){return !state.known[c.id]});start("Quick round",shuffle(pl.slice()).slice(0,20),true)};
   var b2=el("button","btn");b2.innerHTML="<b>Review missed</b><span>"+all.m+" cards</span>";b2.disabled=all.m===0;
-  b2.onclick=function(){start("Missed cards",cards.filter(function(c){return state.missed[c.id]&&!state.known[c.id]}),true)};
+  b2.onclick=function(){start("Missed cards",pool().filter(function(c){return state.missed[c.id]&&!state.known[c.id]}),true)};
   q.appendChild(b1);q.appendChild(b2);app.appendChild(q);
 
   var o=el("div","opts");
@@ -180,7 +190,7 @@ function home(){
     i.onchange=function(){opts[p[0]]=i.checked;save()};l.appendChild(i);l.appendChild(document.createTextNode(p[1]));o.appendChild(l)});
   app.appendChild(o);
 
-  GROUPS.forEach(function(g){
+  GROUPS_BY[opts.exam].forEach(function(g){
     var sec=el("section","group");var hd=el("header");hd.appendChild(el("h2",null,g.name));hd.appendChild(el("small",null,g.weight));sec.appendChild(hd);
     g.parts.forEach(function(p){
       var list=partCards(p),s=stats(list);
@@ -190,7 +200,7 @@ function home(){
       sec.appendChild(d)});
     app.appendChild(sec)});
 
-  var f=el("div","foot");var fs=el("span",null,cards.length+" cards · ");var sy=el("span",null,cloud.status);sy.id="syncs";fs.appendChild(sy);f.appendChild(fs);
+  var f=el("div","foot");var fs=el("span",null,pool().length+" cards · ");var sy=el("span",null,cloud.status);sy.id="syncs";fs.appendChild(sy);f.appendChild(fs);
   var r=el("button","link","Reset progress");r.onclick=function(){if(r.dataset.sure){state={known:{},missed:{}};save();home()}else{r.dataset.sure=1;r.textContent="Tap again to erase all progress"}};
   f.appendChild(r);app.appendChild(f);window.scrollTo(0,0)}
 
@@ -238,9 +248,9 @@ function summary(w){
   d.appendChild(el("p",null,"right on the first try. "+(sess.total-sess.gotFirst)+" needed another look and are now learned."));
   var row=el("div","row");
   var b1=el("button","btn primary");b1.innerHTML="<b>Back to decks</b><span>pick the next topic</span>";b1.onclick=home;
-  var miss=cards.filter(function(c){return state.missed[c.id]&&!state.known[c.id]}).length;
+  var miss=pool().filter(function(c){return state.missed[c.id]&&!state.known[c.id]}).length;
   var b2=el("button","btn");b2.innerHTML="<b>Review missed</b><span>"+miss+" cards</span>";b2.disabled=!miss;
-  b2.onclick=function(){start("Missed cards",cards.filter(function(c){return state.missed[c.id]&&!state.known[c.id]}),true)};
+  b2.onclick=function(){start("Missed cards",pool().filter(function(c){return state.missed[c.id]&&!state.known[c.id]}),true)};
   row.appendChild(b1);row.appendChild(b2);d.appendChild(row);w.appendChild(d)}
 
 function norm(s){return s.toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
@@ -261,7 +271,7 @@ function fromQuestion(c){
   return null}
 function distract(c,need){
   var ca=clean(c.a),cn=norm(ca),short=ca.length<=45;
-  function ok(d){if(d.id===c.id||ynLabel(d.a))return false;var t=clean(d.a),dn=norm(t);
+  function ok(d){if(d.id===c.id||d.e!==c.e||ynLabel(d.a))return false;var t=clean(d.a),dn=norm(t);
     if(!dn||dn===cn||dn.indexOf(cn)>=0||cn.indexOf(dn)>=0)return false;
     if(short)return t.length<=60;return t.length>=ca.length*0.4&&t.length<=ca.length*2.2}
   var sec=[],part=[],all=[];
