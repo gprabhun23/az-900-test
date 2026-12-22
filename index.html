@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>AZ-900 flashcards</title>
+<meta name="claude:search" content="Interactive flashcard trainer for the Microsoft AZ-900 Azure Fundamentals exam with 1,440 question and answer cards. Pick a deck by exam topic, tap to reveal each answer, mark it Got it or Review again, and missed cards come back until learned. Works like a spaced-repetition study app; progress is remembered in the browser.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one column, deck list on home, single large card in study mode with a bottom action bar. */
+:root{
+  --bg:#f2f5f8; --surface:#ffffff; --ink:#13202b; --muted:#566774; --line:#d8e0e7;
+  --accent:#0a62c4; --accent-ink:#ffffff; --good:#17794a; --warn:#a9500f; --track:#e2e9ef;
+  --f-head:"Space Grotesk",system-ui,sans-serif; --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e161c; --surface:#16212a; --ink:#e7eef3; --muted:#92a3b0; --line:#26353f;
+  --accent:#58a8ff; --accent-ink:#04121f; --good:#4cc38a; --warn:#f0a066; --track:#243541; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e161c; --surface:#16212a; --ink:#e7eef3; --muted:#92a3b0; --line:#26353f;
+  --accent:#58a8ff; --accent-ink:#04121f; --good:#4cc38a; --warn:#f0a066; --track:#243541; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+.wrap{max-width:640px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2{font-family:var(--f-head);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:1.75rem;line-height:1.15}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:500;font-family:var(--f-body)}
+.sub{color:var(--muted);margin:6px 0 0}
+.bar{height:8px;background:var(--track);border-radius:99px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .k{background:var(--good)} .bar .m{background:var(--warn)}
+.overall{margin:18px 0 8px;display:grid;gap:8px}
+.overall .nums{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 12px;text-align:left;min-width:0}
+.btn b{display:block;font-family:var(--f-head);font-size:1rem}
+.btn span{color:var(--muted);font-size:.85rem}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary span{color:inherit;opacity:.85}
+.btn:disabled{opacity:.5;cursor:default}
+.opts{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 4px;font-size:.92rem;color:var(--muted)}
+.opts label{display:flex;gap:8px;align-items:center}
+.group{margin-top:26px;display:grid;gap:10px}
+.group header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.group header small{color:var(--muted);font-variant-numeric:tabular-nums}
+.deck{display:grid;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px;text-align:left;width:100%;min-width:0}
+.deck:hover{border-color:var(--accent)}
+.deck .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.deck .t{font-weight:600;min-width:0}
+.deck .c{color:var(--muted);font-size:.85rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.foot{margin:30px 0 8px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+.link{background:none;border:0;padding:4px 0;color:var(--accent);text-decoration:underline}
+/* study */
+.study{display:grid;gap:16px;padding-bottom:120px}
+.tb{display:flex;align-items:center;gap:12px}
+.tb .back{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px}
+.tb .meta{min-width:0;flex:1}
+.tb .meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem}
+.tb .meta small{color:var(--muted);font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 20px;display:grid;gap:18px;min-height:300px;align-content:start;cursor:pointer}
+.tag{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.q{font-family:var(--f-head);font-size:1.4rem;line-height:1.3;font-weight:500;overflow-wrap:anywhere}
+.ans{border-top:1px dashed var(--line);padding-top:16px;display:grid;gap:6px;animation:in .18s ease-out}
+.ans .tag{color:var(--accent)}
+.ans p{margin:0;font-size:1.12rem;overflow-wrap:anywhere}
+.hint{color:var(--muted);font-size:.9rem;align-self:end}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ans{animation:none}}
+.actions{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);
+  padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+.actions .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act{border-radius:12px;padding:15px 10px;border:1px solid var(--line);background:var(--surface);font-weight:600}
+.act.again{color:var(--warn);border-color:var(--warn)}
+.act.got{background:var(--good);border-color:var(--good);color:#fff}
+.act.show{grid-column:1/-1;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.act kbd{font:inherit;font-weight:400;opacity:.75;font-size:.8rem;margin-left:6px}
+.done{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 20px;display:grid;gap:14px}
+.done .big{font-family:var(--f-head);font-size:2.2rem;font-weight:700;font-variant-numeric:tabular-nums}
+.done .row{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--track);border-radius:12px;padding:4px;margin:14px 0 0}
+.seg button{border:0;background:transparent;border-radius:9px;padding:10px 8px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.card.mc{cursor:default}
+.choices{display:grid;gap:10px}
+.choice{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-width:0}
+.choice .k{flex:none;width:24px;height:24px;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.choice .t{min-width:0;overflow-wrap:anywhere}
+.choice:not(:disabled):hover{border-color:var(--accent)}
+.choice:disabled{cursor:default}
+.choice.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.choice.right .k{background:var(--good);border-color:var(--good);color:#fff}
+.choice.wrong{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,var(--surface))}
+.choice.wrong .k{background:var(--warn);border-color:var(--warn);color:#fff}
+.verdict{font-weight:600}
+.verdict.ok{color:var(--good)} .verdict.no{color:var(--warn)}
+.note{color:var(--muted);font-size:.8rem;margin:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<div class="wrap" id="app"><p class="sub">Loading cards…</p></div>
+<script>
+(function(){
+var GROUPS=[
+ {name:"Cloud concepts",weight:"25–30% of exam",parts:[1,2]},
+ {name:"Azure architecture and services",weight:"35–40% of exam",parts:[3,4,5,6,7]},
+ {name:"Management and governance",weight:"30–35% of exam",parts:[8,9,10,11]},
+ {name:"Mixed scenarios",weight:"all topics",parts:[12]},
+ {name:"Extra practice",weight:"traps and gap fillers",parts:[13]}
+];
+var PART_NAMES={1:"Cloud computing basics",2:"Benefits and service types",3:"Core architecture",4:"Compute services",5:"Networking",6:"Storage and migration",7:"Identity, access, security",8:"Cost management",9:"Governance and compliance",10:"Managing and deploying",11:"Monitoring tools",12:"Exam-style scenarios",13:"Traps, acronyms, SLAs, support"};
+var KEY="az900-flashcards-v1";
+var cards=[],byId={},state={known:{},missed:{}};
+var app=document.getElementById("app");
+var opts={shuffle:true,hideKnown:true,mode:"flash"};
+var sess=null;
+
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.known&&s.missed)state=s;var o=JSON.parse(localStorage.getItem(KEY+"-o")||"null");if(o)opts=o}catch(e){}}
+function save(){state.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(KEY+"-o",JSON.stringify(opts))}catch(e){}schedulePush()}
+var cloud={doc:null,ready:false,timer:null,status:"Saved in this browser only"};
+function setStatus(s){cloud.status=s;var e=document.getElementById("syncs");if(e)e.textContent=s}
+function toCloud(){return{known:Object.keys(state.known).map(Number),missed:Object.keys(state.missed).map(Number),mode:opts.mode,shuffle:!!opts.shuffle,hideKnown:!!opts.hideKnown,t:state.t||0}}
+function schedulePush(){if(!cloud.ready)return;clearTimeout(cloud.timer);cloud.timer=setTimeout(push,1200)}
+function push(){setStatus("Saving to your account…");cloud.doc.set(toCloud()).then(function(){setStatus("Synced to your account")},function(){setStatus("Could not sync. Saved in this browser.")})}
+function adopt(d){
+  state.known={};state.missed={};(d.known||[]).forEach(function(i){state.known[i]=1});(d.missed||[]).forEach(function(i){state.missed[i]=1});
+  if(d.mode)opts.mode=d.mode;if(typeof d.shuffle==="boolean")opts.shuffle=d.shuffle;if(typeof d.hideKnown==="boolean")opts.hideKnown=d.hideKnown;
+  state.t=d.t||0;try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(KEY+"-o",JSON.stringify(opts))}catch(e){}}
+async function initCloud(){
+  try{
+    var u=await claude.use("user"),db=await claude.use("db");if(!u||!db)return;
+    var id=await u.id();if(!id)return;
+    cloud.doc=db.doc("data/users/"+id+"/progress");
+    var snap=null;
+    for(var n=0;n<3;n++){var s=await cloud.doc.get();if(s.exists||!s.metadata.fromCache){snap=s;break}await new Promise(function(r){setTimeout(r,2500)})}
+    if(!snap){setStatus("Could not reach your account. Saved in this browser.");return}
+    if(snap.exists){
+      var d=snap.data();
+      if((d.t||0)>=(state.t||0)){adopt(d);cloud.ready=true;setStatus("Synced to your account");if(!sess)home()}
+      else{cloud.ready=true;push()}
+    }else{
+      cloud.ready=true;
+      if(Object.keys(state.known).length||Object.keys(state.missed).length)push();else setStatus("Synced to your account")}
+  }catch(e){setStatus("Saved in this browser only")}}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function stats(list){var k=0,m=0;list.forEach(function(c){if(state.known[c.id])k++;else if(state.missed[c.id])m++});return{k:k,m:m,n:list.length}}
+function barEl(s){var b=el("div","bar");var a=el("i","k");a.style.width=(100*s.k/s.n)+"%";var c=el("i","m");c.style.width=(100*s.m/s.n)+"%";b.appendChild(a);b.appendChild(c);return b}
+function partCards(p){return cards.filter(function(c){return c.p===p})}
+
+function home(){
+  sess=null;app.textContent="";
+  var all=stats(cards);
+  var h=el("div");h.appendChild(el("h1",null,"AZ-900 flashcards"));
+  h.appendChild(el("p","sub","Study as flashcards or pick from options. Missed cards come back until you know them."));
+  app.appendChild(h);
+  var sg=el("div","seg");
+  [["flash","Flashcards"],["mc","Multiple choice"]].forEach(function(m){
+    var b=el("button",null,m[1]);b.setAttribute("aria-pressed",opts.mode===m[0]?"true":"false");
+    b.onclick=function(){opts.mode=m[0];save();Array.prototype.forEach.call(sg.children,function(x,i){x.setAttribute("aria-pressed",i===(m[0]==="flash"?0:1)?"true":"false")})};
+    sg.appendChild(b)});
+  app.appendChild(sg);
+  var ov=el("div","overall");ov.appendChild(barEl(all));
+  var nums=el("div","nums");nums.appendChild(el("span",null,all.k+" learned"));nums.appendChild(el("span",null,all.m+" to review · "+(all.n-all.k-all.m)+" new"));
+  ov.appendChild(nums);app.appendChild(ov);
+
+  var q=el("div","quick");
+  var b1=el("button","btn primary");b1.innerHTML="<b>Quick round</b><span>20 cards you haven't learned</span>";
+  b1.onclick=function(){var pool=cards.filter(function(c){return !state.known[c.id]});start("Quick round",shuffle(pool.slice()).slice(0,20),true)};
+  var b2=el("button","btn");b2.innerHTML="<b>Review missed</b><span>"+all.m+" cards</span>";b2.disabled=all.m===0;
+  b2.onclick=function(){start("Missed cards",cards.filter(function(c){return state.missed[c.id]&&!state.known[c.id]}),true)};
+  q.appendChild(b1);q.appendChild(b2);app.appendChild(q);
+
+  var o=el("div","opts");
+  [["shuffle","Shuffle cards"],["hideKnown","Skip cards I've learned"]].forEach(function(p){
+    var l=el("label");var i=el("input");i.type="checkbox";i.id="opt-"+p[0];i.checked=opts[p[0]];
+    i.onchange=function(){opts[p[0]]=i.checked;save()};l.appendChild(i);l.appendChild(document.createTextNode(p[1]));o.appendChild(l)});
+  app.appendChild(o);
+
+  GROUPS.forEach(function(g){
+    var sec=el("section","group");var hd=el("header");hd.appendChild(el("h2",null,g.name));hd.appendChild(el("small",null,g.weight));sec.appendChild(hd);
+    g.parts.forEach(function(p){
+      var list=partCards(p),s=stats(list);
+      var d=el("button","deck");var top=el("div","top");top.appendChild(el("span","t","Part "+p+" · "+PART_NAMES[p]));
+      top.appendChild(el("span","c",s.k+"/"+s.n));d.appendChild(top);d.appendChild(barEl(s));
+      d.onclick=function(){var l=list.slice();if(opts.hideKnown){var u=l.filter(function(c){return !state.known[c.id]});if(u.length)l=u}start("Part "+p+" · "+PART_NAMES[p],l,false)};
+      sec.appendChild(d)});
+    app.appendChild(sec)});
+
+  var f=el("div","foot");var fs=el("span",null,cards.length+" cards · ");var sy=el("span",null,cloud.status);sy.id="syncs";fs.appendChild(sy);f.appendChild(fs);
+  var r=el("button","link","Reset progress");r.onclick=function(){if(r.dataset.sure){state={known:{},missed:{}};save();home()}else{r.dataset.sure=1;r.textContent="Tap again to erase all progress"}};
+  f.appendChild(r);app.appendChild(f);window.scrollTo(0,0)}
+
+function start(name,list,forceAsIs){
+  if(!list.length){home();return}
+  var q=list.map(function(c){return c.id});if(opts.shuffle)shuffle(q);
+  sess={name:name,queue:q,total:q.length,revealed:false,again:{},done:0,gotFirst:0,mode:opts.mode,opt:{},picked:null,ok:false};render()}
+
+function render(){
+  app.textContent="";var w=el("div","study");
+  var tb=el("div","tb");var bk=el("button","back","← Decks");bk.onclick=home;tb.appendChild(bk);
+  var meta=el("div","meta");meta.appendChild(el("b",null,sess.name));
+  var left=sess.queue.length;meta.appendChild(el("small",null,left+" left · "+sess.done+" of "+sess.total+" learned this round"));
+  tb.appendChild(meta);w.appendChild(tb);
+  var pr=el("div","bar");var pi=el("i","k");pi.style.width=(100*sess.done/sess.total)+"%";pr.appendChild(pi);w.appendChild(pr);
+  if(!left){summary(w);app.appendChild(w);return}
+  var c=byId[sess.queue[0]];
+  if(sess.mode==="mc"){renderMC(w,c);return}
+  var card=el("div","card");card.setAttribute("role","button");card.tabIndex=0;
+  card.appendChild(el("div","tag",c.s.replace(/^\d+\.\d+\s*/,"")));
+  card.appendChild(el("div","q",c.q));
+  if(sess.revealed){var a=el("div","ans");a.appendChild(el("div","tag","Answer"));a.appendChild(el("p",null,c.a));card.appendChild(a)}
+  else card.appendChild(el("div","hint","Think of the answer, then tap to check."));
+  card.onclick=function(){if(!sess.revealed){sess.revealed=true;render()}};
+  card.onkeydown=function(e){if((e.key==="Enter"||e.key===" ")&&!sess.revealed){e.preventDefault();card.click()}};
+  w.appendChild(card);app.appendChild(w);
+  var bar=el("div","actions");var inn=el("div","in");
+  if(!sess.revealed){var s=el("button","act show","Show answer");s.onclick=function(){sess.revealed=true;render()};inn.appendChild(s)}
+  else{
+    var ag=el("button","act again");ag.innerHTML='Review again<kbd>1</kbd>';ag.onclick=function(){grade(false)};
+    var gt=el("button","act got");gt.innerHTML='Got it<kbd>2</kbd>';gt.onclick=function(){grade(true)};
+    inn.appendChild(ag);inn.appendChild(gt)}
+  bar.appendChild(inn);app.appendChild(bar);
+  var cur=sess.revealed?inn.lastChild:inn.firstChild;if(sess.revealed)cur.focus({preventScroll:true})}
+
+function grade(ok){
+  var id=sess.queue.shift();
+  if(ok){state.known[id]=1;delete state.missed[id];sess.done++;if(!sess.again[id])sess.gotFirst++}
+  else{state.missed[id]=1;delete state.known[id];sess.again[id]=1;sess.queue.splice(Math.min(4,sess.queue.length),0,id)}
+  sess.revealed=false;save();render();window.scrollTo(0,0)}
+
+function summary(w){
+  var d=el("div","done");d.appendChild(el("div","tag","Round complete"));
+  d.appendChild(el("div","big",sess.gotFirst+" / "+sess.total));
+  d.appendChild(el("p",null,"right on the first try. "+(sess.total-sess.gotFirst)+" needed another look and are now learned."));
+  var row=el("div","row");
+  var b1=el("button","btn primary");b1.innerHTML="<b>Back to decks</b><span>pick the next topic</span>";b1.onclick=home;
+  var miss=cards.filter(function(c){return state.missed[c.id]&&!state.known[c.id]}).length;
+  var b2=el("button","btn");b2.innerHTML="<b>Review missed</b><span>"+miss+" cards</span>";b2.disabled=!miss;
+  b2.onclick=function(){start("Missed cards",cards.filter(function(c){return state.missed[c.id]&&!state.known[c.id]}),true)};
+  row.appendChild(b1);row.appendChild(b2);d.appendChild(row);w.appendChild(d)}
+
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
+function clean(s){return s.replace(/\.$/,"").trim()}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function ynLabel(a){var m=/^(Yes|No|True|False)\b/.exec(a);return m?m[1]:null}
+function fromQuestion(c){
+  var a=norm(clean(c.a));
+  if(/\b(IaaS|PaaS|SaaS)\b[^?]*\bor (IaaS|PaaS|SaaS)\?/.test(c.q)){var m=/^(IaaS|PaaS|SaaS)\b/.exec(c.a);if(m)return{opts:["IaaS","PaaS","SaaS"],right:m[1],fixed:true}}
+  var q=c.q.replace(/\?\s*$/,""),ci=q.indexOf(":");if(ci<=0)return null;
+  var segs=[q.slice(0,ci),q.slice(ci+1)];
+  for(var i=0;i<segs.length;i++){
+    var parts=segs[i].split(/,\s*or\s+|\s+or\s+|,\s*/).map(function(x){return x.trim()}).filter(Boolean);
+    if(parts.length<2||parts.length>4||parts.some(function(p){return p.length>36}))continue;
+    var hits=[];parts.forEach(function(p,j){var n=norm(p);if(n.length>=3&&(a.indexOf(n)>=0||n.indexOf(a)>=0))hits.push(j)});
+    if(hits.length!==1)continue;
+    var o=parts.map(cap);return{opts:o,right:o[hits[0]]}}
+  return null}
+function distract(c,need){
+  var ca=clean(c.a),cn=norm(ca),short=ca.length<=45;
+  function ok(d){if(d.id===c.id||ynLabel(d.a))return false;var t=clean(d.a),dn=norm(t);
+    if(!dn||dn===cn||dn.indexOf(cn)>=0||cn.indexOf(dn)>=0)return false;
+    if(short)return t.length<=60;return t.length>=ca.length*0.4&&t.length<=ca.length*2.2}
+  var sec=[],part=[],all=[];
+  cards.forEach(function(d){if(!ok(d))return;if(d.s===c.s)sec.push(d);else if(d.p===c.p)part.push(d);else all.push(d)});
+  var out=[],seen={};seen[cn]=1;
+  [sec,part,all].forEach(function(g){shuffle(g.slice()).forEach(function(d){if(out.length>=need)return;var t=clean(d.a),n=norm(t);if(seen[n])return;seen[n]=1;out.push(t)})});
+  return out}
+function makeOpts(c){
+  if(sess.opt[c.id])return sess.opt[c.id];
+  var yn=ynLabel(c.a),r;
+  if(yn){var tf=yn==="True"||yn==="False";r={opts:tf?["True","False"]:["Yes","No"],right:yn,fixed:true}}
+  else{r=fromQuestion(c);if(!r){var t=clean(c.a);r={opts:[t].concat(distract(c,3)),right:t}}}
+  if(!r.fixed)r.opts=shuffle(r.opts.slice());
+  sess.opt[c.id]=r;return r}
+function renderMC(w,c){
+  var r=makeOpts(c),done=sess.picked!=null;
+  var card=el("div","card mc");
+  card.appendChild(el("div","tag",c.s.replace(/^\d+\.\d+\s*/,"")));
+  card.appendChild(el("div","q",c.q));
+  var list=el("div","choices");
+  r.opts.forEach(function(t,i){
+    var b=el("button","choice");b.appendChild(el("span","k",String(i+1)));b.appendChild(el("span","t",t));
+    if(done){b.disabled=true;if(t===r.right)b.classList.add("right");else if(i===sess.picked)b.classList.add("wrong")}
+    b.onclick=function(){pick(i)};list.appendChild(b)});
+  card.appendChild(list);
+  if(done){var a=el("div","ans");a.appendChild(el("div","verdict "+(sess.ok?"ok":"no"),sess.ok?"Correct":"Not quite. This card will come back."));
+    a.appendChild(el("p",null,c.a));card.appendChild(a)}
+  else card.appendChild(el("p","note","Options are picked from related cards. If two look right, choose the best match."));
+  w.appendChild(card);app.appendChild(w);
+  if(done){var bar=el("div","actions"),inn=el("div","in"),n=el("button","act show");n.innerHTML="Next<kbd>Enter</kbd>";n.onclick=nextMC;inn.appendChild(n);bar.appendChild(inn);app.appendChild(bar);n.focus({preventScroll:true})}}
+function pick(i){
+  if(sess.picked!=null)return;var id=sess.queue[0],r=makeOpts(byId[id]);
+  sess.picked=i;sess.ok=r.opts[i]===r.right;
+  if(sess.ok){state.known[id]=1;delete state.missed[id]}else{state.missed[id]=1;delete state.known[id]}
+  save();render()}
+function nextMC(){
+  var id=sess.queue.shift();
+  if(sess.ok){sess.done++;if(!sess.again[id])sess.gotFirst++}
+  else{sess.again[id]=1;delete sess.opt[id];sess.queue.splice(Math.min(4,sess.queue.length),0,id)}
+  sess.picked=null;render();window.scrollTo(0,0)}
+
+document.addEventListener("keydown",function(e){
+  if(!sess||!sess.queue.length||e.target.tagName==="INPUT")return;
+  if(sess.mode==="mc"){
+    if(sess.picked==null){var n=parseInt(e.key,10),r=makeOpts(byId[sess.queue[0]]);if(n>=1&&n<=r.opts.length)pick(n-1)}
+    else if(e.key==="Enter"||e.key===" "||e.key==="ArrowRight"){e.preventDefault();nextMC()}
+    return}
+  if(!sess.revealed&&(e.key===" "||e.key==="Enter"||e.key==="ArrowRight")){e.preventDefault();sess.revealed=true;render()}
+  else if(sess.revealed){if(e.key==="1"||e.key==="ArrowLeft")grade(false);else if(e.key==="2"||e.key==="ArrowRight")grade(true)}});
+
+load();
+fetch("cards.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+  cards=d;d.forEach(function(c){byId[c.id]=c});home();initCloud()
+}).catch(function(){app.textContent="";app.appendChild(el("p","sub","The cards could not be loaded. Reload the page to try again."))});
+})();
+</script>
+
+</body>
+</html>
