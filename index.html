@@ -94,6 +94,8 @@ h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mu
 .verdict.ok{color:var(--good)} .verdict.no{color:var(--warn)}
 .note{color:var(--muted);font-size:.8rem;margin:0}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card.mc .choice{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.card.mc{touch-action:pan-y}
 </style>
 <div class="wrap" id="app"><p class="sub">Loading cards…</p></div>
 <script>
@@ -286,6 +288,16 @@ function makeOpts(c){
   else{r=fromQuestion(c);if(!r){var t=clean(c.a);r={opts:[t].concat(distract(c,3)),right:t}}}
   if(!r.fixed)r.opts=shuffle(r.opts.slice());
   sess.opt[c.id]=r;return r}
+function swipe(node,dirs,fn){
+  var x=0,y=0,dx=0,on=false,swiped=false;
+  function reset(){on=false;node.style.transform="";node.style.transition="transform .15s"}
+  node.addEventListener("pointerdown",function(e){if(node.disabled||e.button>0)return;on=true;swiped=false;x=e.clientX;y=e.clientY;dx=0;node.style.transition="none"});
+  node.addEventListener("pointermove",function(e){if(!on)return;dx=e.clientX-x;
+    if(!swiped&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-y)){swiped=true;try{node.setPointerCapture(e.pointerId)}catch(_){}}
+    if(swiped)node.style.transform="translateX("+(dirs<0?Math.min(0,dx):dx)+"px)"});
+  node.addEventListener("pointerup",function(){if(!on)return;var go=swiped&&Math.abs(dx)>60&&(dirs===0||dx<0);reset();if(go)fn()});
+  node.addEventListener("pointercancel",reset);
+  node.addEventListener("click",function(e){if(swiped){swiped=false;e.stopImmediatePropagation();e.preventDefault()}},true)}
 function renderMC(w,c){
   var r=makeOpts(c),done=sess.picked!=null;
   var card=el("div","card mc");
@@ -295,19 +307,22 @@ function renderMC(w,c){
   r.opts.forEach(function(t,i){
     var b=el("button","choice");b.appendChild(el("span","k",String(i+1)));b.appendChild(el("span","t",t));
     if(done){b.disabled=true;if(t===r.right)b.classList.add("right");else if(i===sess.picked)b.classList.add("wrong")}
-    b.onclick=function(){pick(i)};list.appendChild(b)});
+    b.onclick=function(){pick(i)};swipe(b,0,function(){pick(i)});list.appendChild(b)});
   card.appendChild(list);
   if(done){var a=el("div","ans");a.appendChild(el("div","verdict "+(sess.ok?"ok":"no"),sess.ok?"Correct":"Not quite. This card will come back."));
     a.appendChild(el("p",null,c.a));card.appendChild(a)}
-  else card.appendChild(el("p","note","Options are picked from related cards. If two look right, choose the best match."));
+  else card.appendChild(el("p","note","Swipe or tap an option. If two look right, choose the best match."));
+  if(done){card.appendChild(el("p","note",sess.ok?"Moving on…":"Swipe left for the next question."));swipe(card,-1,nextMC)}
   w.appendChild(card);app.appendChild(w);
   if(done){var bar=el("div","actions"),inn=el("div","in"),n=el("button","act show");n.innerHTML="Next<kbd>Enter</kbd>";n.onclick=nextMC;inn.appendChild(n);bar.appendChild(inn);app.appendChild(bar);n.focus({preventScroll:true})}}
 function pick(i){
   if(sess.picked!=null)return;var id=sess.queue[0],r=makeOpts(byId[id]);
-  sess.picked=i;sess.ok=r.opts[i]===r.right;
+  sess.picked=i;sess.ok=r.opts[i]===r.right;var cur=sess,turn=sess.turn=(sess.turn||0)+1;
+  if(sess.ok)setTimeout(function(){if(sess===cur&&sess.turn===turn&&sess.picked!=null)nextMC()},1200);
   if(sess.ok){state.known[id]=1;delete state.missed[id]}else{state.missed[id]=1;delete state.known[id]}
   save();render()}
 function nextMC(){
+  if(sess.picked==null)return;
   var id=sess.queue.shift();
   if(sess.ok){sess.done++;if(!sess.again[id])sess.gotFirst++}
   else{sess.again[id]=1;delete sess.opt[id];sess.queue.splice(Math.min(4,sess.queue.length),0,id)}
