@@ -1,11 +1,5 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Azure exam flashcards</title>
-<meta name="claude:search" content="Interactive flashcard trainer for the Microsoft AZ-900 Azure Fundamentals exam with 1,988 question and answer cards for AZ-900 and AI-901. Pick a deck by exam topic, tap to reveal each answer, mark it Got it or Review again, and missed cards come back until learned. Works like a spaced-repetition study app; progress is remembered in the browser.">
+<!doc<title>Azure exam flashcards</title>
+<meta name="claude:search" content="Interactive flashcard trainer for Microsoft Azure certification exams with 3,111 question and answer cards for AZ-900, AI-901 and AZ-305. Pick a deck by exam topic, tap to reveal each answer, mark it Got it or Review again, and missed cards come back until learned. Works like a spaced-repetition study app; progress is remembered in the browser.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -114,9 +108,15 @@ var GROUPS_BY={az:[
  {name:"Identify AI concepts and capabilities",weight:"40–45% of exam",parts:[101,102]},
  {name:"Implement AI solutions with Microsoft Foundry",weight:"55–60% of exam",parts:[103,104]},
  {name:"Mixed review",weight:"traps, acronyms, scenarios",parts:[105]}
+],sa:[
+ {name:"Design identity, governance, and monitoring",weight:"25–30% of exam",parts:[201,202]},
+ {name:"Design data storage",weight:"20–25% of exam",parts:[203]},
+ {name:"Design business continuity",weight:"15–20% of exam",parts:[204]},
+ {name:"Design infrastructure",weight:"30–35% of exam",parts:[205,206]},
+ {name:"Mixed review",weight:"scenarios and traps",parts:[207]}
 ]};
-var EXAMS={az:"AZ-900",ai:"AI-901"};
-var PART_NAMES={1:"Cloud computing basics",2:"Benefits and service types",3:"Core architecture",4:"Compute services",5:"Networking",6:"Storage and migration",7:"Identity, access, security",8:"Cost management",9:"Governance and compliance",10:"Managing and deploying",11:"Monitoring tools",12:"Exam-style scenarios",13:"Traps, acronyms, SLAs, support",101:"Responsible AI and models",102:"AI workloads",103:"Foundry: apps and agents",104:"Foundry: text, speech, vision, extraction",105:"Traps, acronyms, review"};
+var EXAMS={az:"AZ-900",ai:"AI-901",sa:"AZ-305"};
+var PART_NAMES={1:"Cloud computing basics",2:"Benefits and service types",3:"Core architecture",4:"Compute services",5:"Networking",6:"Storage and migration",7:"Identity, access, security",8:"Cost management",9:"Governance and compliance",10:"Managing and deploying",11:"Monitoring tools",12:"Exam-style scenarios",13:"Traps, acronyms, SLAs, support",101:"Responsible AI and models",102:"AI workloads",103:"Foundry: apps and agents",104:"Foundry: text, speech, vision, extraction",105:"Traps, acronyms, review",201:"Monitoring and governance",202:"Identity, access, secrets",203:"Data storage and integration",204:"Business continuity",205:"Compute and app architecture",206:"Migration and networking",207:"Scenarios, traps, numbers"};
 var KEY="az900-flashcards-v1";
 var cards=[],byId={},state={known:{},missed:{}};
 var app=document.getElementById("app");
@@ -194,9 +194,9 @@ function home(){
     var sec=el("section","group");var hd=el("header");hd.appendChild(el("h2",null,g.name));hd.appendChild(el("small",null,g.weight));sec.appendChild(hd);
     g.parts.forEach(function(p){
       var list=partCards(p),s=stats(list);
-      var d=el("button","deck");var top=el("div","top");top.appendChild(el("span","t","Part "+p+" · "+PART_NAMES[p]));
+      var d=el("button","deck");var top=el("div","top");top.appendChild(el("span","t","Part "+(p%100)+" · "+PART_NAMES[p]));
       top.appendChild(el("span","c",s.k+"/"+s.n));d.appendChild(top);d.appendChild(barEl(s));
-      d.onclick=function(){var l=list.slice();if(opts.hideKnown){var u=l.filter(function(c){return !state.known[c.id]});if(u.length)l=u}start("Part "+p+" · "+PART_NAMES[p],l,false)};
+      d.onclick=function(){var l=list.slice();if(opts.hideKnown){var u=l.filter(function(c){return !state.known[c.id]});if(u.length)l=u}start("Part "+(p%100)+" · "+PART_NAMES[p],l,false)};
       sec.appendChild(d)});
     app.appendChild(sec)});
 
@@ -328,6 +328,5 @@ fetch("cards.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(fun
 }).catch(function(){app.textContent="";app.appendChild(el("p","sub","The cards could not be loaded. Reload the page to try again."))});
 })();
 </script>
-
 </body>
 </html>
