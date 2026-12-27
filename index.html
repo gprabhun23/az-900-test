@@ -91,6 +91,7 @@ h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mu
 .choices{display:grid;gap:10px}
 .choice{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-width:0}
 .choice .k{flex:none;width:24px;height:24px;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.choice{scroll-margin-bottom:110px;scroll-margin-top:12px}
 .choice .t{min-width:0;overflow-wrap:anywhere}
 .choice:not(:disabled):hover{border-color:var(--accent)}
 .choice:disabled{cursor:default}
@@ -126,6 +127,35 @@ h1+.sub{font-size:.92rem}
 .verdict.no{color:var(--bad)}
 .actions .verdict{grid-column:1/-1;text-align:center}
 @media (hover:none){.act kbd{display:none}}
+/* White compact theme: one light look */
+:root:root:root{--bg:#ffffff;--surface:#ffffff;--ink:#15202b;--muted:#5b6b79;--line:#e8edf2;--accent:#0a62c4;--accent-ink:#ffffff;--good:#14804a;--warn:#a9500f;--bad:#cc2f3c;--track:#eef1f5;--r:10px;--shadow:0 1px 2px rgba(16,32,48,.08),0 4px 14px rgba(16,32,48,.08);color-scheme:light}
+body{font-size:14px;line-height:1.45;padding-block:12px}
+h1{font-size:1.3rem}
+h1+.sub{font-size:.85rem;margin-top:2px}
+.seg{margin-top:8px;padding:3px}
+.seg button{padding:7px 6px}
+.overall{margin:12px 0 4px;gap:5px}
+.bar{height:5px}
+.quick{margin:10px 0 4px}
+.btn{padding:10px}
+.btn b{font-size:.92rem}
+.opts{margin:10px 0 0}
+.group{margin-top:18px;gap:8px}
+.deck{padding:10px 12px;gap:6px}
+.deck,.btn,.card,.done,.tb .back{border-color:var(--line);box-shadow:var(--shadow)}
+.study{gap:10px}
+.card{padding:14px;gap:12px;border-radius:14px;min-height:0}
+.q{font-size:1.05rem;line-height:1.35}
+.ans{padding-top:10px}
+.ans p{font-size:.95rem}
+.choice{padding:9px 10px;gap:10px;font-size:.88rem;border-color:var(--line);box-shadow:var(--shadow)}
+.choice .k{width:20px;height:20px;font-size:.72rem}
+.act{padding:11px 10px}
+.actions{box-shadow:0 -4px 14px rgba(16,32,48,.06)}
+/* blink the right answer after a wrong pick */
+.choice.blink{animation:blink .45s ease-in-out 4}
+@keyframes blink{50%{background:var(--good);color:#fff;border-color:var(--good)}}
+@media (prefers-reduced-motion:reduce){.choice.blink{animation:none}}
 </style>
 <div class="wrap" id="app"><p class="sub">Loading cards…</p></div>
 <script>
@@ -337,7 +367,7 @@ function renderMC(w,c){
   var list=el("div","choices");
   r.opts.forEach(function(t,i){
     var b=el("button","choice");b.appendChild(el("span","k",String(i+1)));b.appendChild(el("span","t",t));
-    if(done){b.disabled=true;if(t===r.right)b.classList.add("right");else if(i===sess.picked)b.classList.add("wrong")}
+    if(done){b.disabled=true;if(t===r.right){b.classList.add("right");if(!sess.ok){b.classList.add("blink");setTimeout(function(){b.scrollIntoView({block:"nearest"})},0)}}else if(i===sess.picked)b.classList.add("wrong")}
     b.onclick=function(){pick(i)};swipe(b,0,function(){pick(i)});list.appendChild(b)});
   card.appendChild(list);
   if(done){var a=el("div","ans");    a.appendChild(el("p",null,c.a));card.appendChild(a)}
