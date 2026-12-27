@@ -270,3 +270,327 @@
 - A. Yes
 - B. No
 **A:** B. No. Testing and monitoring are still needed.
+
+**Q5044.** A team wants to test several chat models with the same prompt before choosing one. Where should they do this?
+- A. The model playground in Microsoft Foundry
+- B. The Azure cost analysis page
+- C. The resource group's access control page
+- D. The activity log
+**A:** A. The model playground in Microsoft Foundry. The playground lets you try prompts against deployed models.
+
+**Q5045.** You need to compare models by quality, cost and throughput before deploying. What should you use?
+- A. Content filter settings
+- B. Speech Studio only
+- C. Azure Policy
+- D. Model benchmarks in the model catalog
+**A:** D. Model benchmarks in the model catalog. Benchmarks support side-by-side comparison.
+
+**Q5046.** Which value does your application code need in order to send requests to a deployed model?
+- A. The training dataset
+- B. The resource group tags
+- C. The endpoint, a credential and the deployment name
+- D. Only the Azure subscription name
+**A:** C. The endpoint, a credential and the deployment name. The call targets a deployment at an endpoint and must authenticate.
+
+**Q5047.** You want an app to authenticate to Foundry without storing keys. What should you use?
+- A. Anonymous access
+- B. Microsoft Entra ID authentication
+- C. A key written into the source code
+- D. A shared password in a text file
+**A:** B. Microsoft Entra ID authentication. Entra ID avoids secrets in code.
+
+**Q5048.** A support bot must remember what the user said earlier in the same chat. What should the app do?
+- A. Send the conversation history with each request
+- B. Raise the temperature
+- C. Increase the TPM quota
+- D. Retrain the model after each message
+**A:** A. Send the conversation history with each request. The model does not remember on its own.
+
+**Q5049.** What is a token in a language model?
+- A. An Azure access role
+- B. A billing account
+- C. A trained image
+- D. A small unit of text such as a word or part of a word
+**A:** D. A small unit of text such as a word or part of a word. Text is split into tokens for processing and billing.
+
+**Q5050.** Which setting limits how likely unusual words are by sampling only from the most probable tokens?
+- A. TPM quota
+- B. Context window
+- C. Top p
+- D. Maximum output tokens
+**A:** C. Top p. Top p is nucleus sampling.
+
+**Q5051.** You ask a model to classify text without giving any examples. Which technique is this?
+- A. Grounding
+- B. Zero-shot prompting
+- C. Few-shot prompting
+- D. Fine-tuning
+**A:** B. Zero-shot prompting. No examples are provided.
+
+**Q5052.** You need a model to adopt a specialised style consistently, and prompting is not enough. What can you do?
+- A. Fine-tune the model with example data
+- B. Raise the output token limit
+- C. Change the deployment name
+- D. Turn off content filters
+**A:** A. Fine-tune the model with example data. Fine-tuning changes behaviour using training examples.
+
+**Q5053.** Which capability lets a single model accept both an image and a text question?
+- A. Tokenization
+- B. Batch processing
+- C. Autoscaling
+- D. Multimodal input
+**A:** D. Multimodal input. Multimodal models handle more than one data type.
+
+**Q5054.** A user uploads a photo and asks "What is damaged here?". What should you deploy?
+- A. A text to speech voice
+- B. A language detector
+- C. A multimodal model that accepts images
+- D. An embedding model only
+**A:** C. A multimodal model that accepts images. The model must understand the image and the question.
+
+**Q5055.** You need to turn a spoken meeting into text as people speak. Which option fits?
+- A. Key phrase extraction
+- B. Real-time speech to text
+- C. Batch transcription of a stored file
+- D. Text to speech
+**A:** B. Real-time speech to text. Real-time recognition returns text during speech.
+
+**Q5056.** Which markup lets you control pitch, rate and pauses in synthesized speech?
+- A. Speech Synthesis Markup Language (SSML)
+- B. JSON schema
+- C. YAML pipeline
+- D. SQL
+**A:** A. Speech Synthesis Markup Language (SSML). SSML adjusts how speech sounds.
+
+**Q5057.** A travel app must speak a German translation of what an English speaker says. Which capability fits?
+- A. Sentiment analysis
+- B. Object detection
+- C. Entity recognition
+- D. Speech translation
+**A:** D. Speech translation. It translates spoken input.
+
+**Q5058.** You must shorten long reports into a few sentences. Which capability fits?
+- A. Speech recognition
+- B. Image classification
+- C. Summarization
+- D. Language detection
+**A:** C. Summarization. Summarization condenses content.
+
+**Q5059.** A form of free text may arrive in any language and must be routed by language. What do you use first?
+- A. Speaker recognition
+- B. Language detection
+- C. Key phrase extraction
+- D. Image generation
+**A:** B. Language detection. Detect the language before routing.
+
+**Q5060.** You must hide credit card numbers and addresses in chat logs. Which capability fits?
+- A. PII detection and redaction
+- B. Sentiment analysis
+- C. Text to speech
+- D. Image tagging
+**A:** A. PII detection and redaction. It finds and masks personal information.
+
+**Q5061.** A factory wants to label each photo of a part as "good" or "defective". Which task is this?
+- A. Speech translation
+- B. Summarization
+- C. Entity recognition
+- D. Image classification
+**A:** D. Image classification. One label per image.
+
+**Q5062.** In information extraction, what does a confidence score tell you?
+- A. How long the file is
+- B. Which region processed it
+- C. How sure the system is about an extracted value
+- D. How much the request cost
+**A:** C. How sure the system is about an extracted value. Low scores can be sent for human review.
+
+**Q5063.** An extracted invoice total has low confidence. What is the best design?
+- A. Raise the temperature
+- B. Send it to a person to review
+- C. Accept it automatically
+- D. Delete the invoice
+**A:** B. Send it to a person to review. Human review handles uncertain results.
+
+**Q5064.** You need searchable answers over thousands of company PDFs using meaning, not only exact words. What should you use?
+- A. Vector search in Azure AI Search
+- B. A higher TPM quota
+- C. Speech synthesis
+- D. Image generation
+**A:** A. Vector search in Azure AI Search. Vector search matches by similarity of embeddings.
+
+**Q5065.** Which describes grounding?
+- A. Training a model from scratch
+- B. Compressing the model
+- C. Encrypting the prompt
+- D. Supplying trusted source data so answers are based on it
+**A:** D. Supplying trusted source data so answers are based on it. Grounding reduces invented answers.
+
+**Q5066.** Which attack tries to make a model ignore its instructions through crafted input?
+- A. Data drift
+- B. Tokenization
+- C. Prompt injection
+- D. Overfitting
+**A:** C. Prompt injection. Use guardrails and least-privilege tools.
+
+**Q5067.** An agent needs to run calculations on an uploaded spreadsheet. Which tool helps?
+- A. Language detection
+- B. Code interpreter
+- C. Text to speech
+- D. A content filter
+**A:** B. Code interpreter. It runs code to analyse data.
+
+**Q5068.** An agent must answer from a set of uploaded documents. Which tool should you add?
+- A. File search
+- B. Image generation
+- C. Speech translation
+- D. A higher temperature
+**A:** A. File search. File search retrieves passages from documents.
+
+**Q5069.** An agent can issue refunds. What is the safest design for large amounts?
+- A. Let the agent decide without logging
+- B. Remove the instructions
+- C. Use a higher temperature
+- D. Require human approval before the action
+**A:** D. Require human approval before the action. High-impact actions need oversight.
+
+**Q5070.** Which workload fits "predict next month's sales from past sales"?
+- A. Speech synthesis
+- B. Entity recognition
+- C. Machine learning regression or forecasting
+- D. Object detection
+**A:** C. Machine learning regression or forecasting. It predicts a number from historical data.
+
+**Q5071.** Which describes generative AI?
+- A. A network firewall
+- B. AI that creates new content from patterns it learned
+- C. AI that only stores files
+- D. A database query language
+**A:** B. AI that creates new content from patterns it learned. Output is newly generated.
+
+**Q5072.** A voice assistant must be tested with many accents before release. Which principle does this mainly support?
+- A. Inclusiveness
+- B. Accountability
+- C. Transparency
+- D. Privacy and security
+**A:** A. Inclusiveness. It should work for people with varied speech.
+
+**Q5073.** A system logs why an AI recommendation was made so users can understand it. Which principle is this?
+- A. Inclusiveness
+- B. Privacy and security
+- C. Fairness
+- D. Transparency
+**A:** D. Transparency. Explanations make decisions understandable.
+
+**Q5074.** Training data contains personal records that are not needed for the task. What should you do?
+- A. Publish the data
+- B. Disable access control
+- C. Remove or minimise the unnecessary personal data
+- D. Keep everything in case it is useful
+**A:** C. Remove or minimise the unnecessary personal data. Data minimisation protects privacy.
+
+**Q5075.** A model's accuracy drops months after release because customer behaviour changed. What should you do?
+- A. Hide the results
+- B. Monitor it and update the model or data
+- C. Ignore it
+- D. Remove the logs
+**A:** B. Monitor it and update the model or data. Ongoing monitoring supports reliability.
+
+**Q5076.** Yes or No: A model deployment name is used by the application when calling the model.
+- A. Yes
+- B. No
+**A:** A. Yes. The request targets the deployment.
+
+**Q5077.** Yes or No: Temperature controls how many requests per minute are allowed.
+- A. Yes
+- B. No
+**A:** B. No. TPM and request limits control throughput.
+
+**Q5078.** Yes or No: Sending chat history uses more input tokens.
+- A. Yes
+- B. No
+**A:** A. Yes. History is part of the input.
+
+**Q5079.** Yes or No: Fine-tuning is always required to use your own company data.
+- A. Yes
+- B. No
+**A:** B. No. RAG can ground answers without training.
+
+**Q5080.** Yes or No: Embeddings can be used to find documents with similar meaning.
+- A. Yes
+- B. No
+**A:** A. Yes. Close vectors mean similar content.
+
+**Q5081.** Yes or No: A generative model can produce answers that are wrong but sound confident.
+- A. Yes
+- B. No
+**A:** A. Yes. This is why verification matters.
+
+**Q5082.** Yes or No: Grounding guarantees that every answer is correct.
+- A. Yes
+- B. No
+**A:** B. No. It reduces errors but does not remove them.
+
+**Q5083.** Yes or No: Speech to text and text to speech are the same operation.
+- A. Yes
+- B. No
+**A:** B. No. They convert in opposite directions.
+
+**Q5084.** Yes or No: Speech translation can output translated speech.
+- A. Yes
+- B. No
+**A:** A. Yes. It can return text or synthesized audio.
+
+**Q5085.** Yes or No: Key phrase extraction identifies whether text is positive or negative.
+- A. Yes
+- B. No
+**A:** B. No. That is sentiment analysis.
+
+**Q5086.** Yes or No: Named entity recognition can identify organisations in text.
+- A. Yes
+- B. No
+**A:** A. Yes. Organisations are an entity category.
+
+**Q5087.** Yes or No: Object detection can return bounding boxes.
+- A. Yes
+- B. No
+**A:** A. Yes. Boxes show where objects are.
+
+**Q5088.** Yes or No: An image generation model reads printed text from invoices as its main purpose.
+- A. Yes
+- B. No
+**A:** B. No. That is OCR or information extraction.
+
+**Q5089.** Yes or No: Content Understanding lets you define custom fields to extract.
+- A. Yes
+- B. No
+**A:** A. Yes. You define them in an analyzer schema.
+
+**Q5090.** Yes or No: An agent can use more than one tool.
+- A. Yes
+- B. No
+**A:** A. Yes. It chooses the tool it needs.
+
+**Q5091.** Yes or No: Agents never need instructions if they have tools.
+- A. Yes
+- B. No
+**A:** B. No. Instructions define goals and limits.
+
+**Q5092.** Yes or No: Content filters can check both prompts and responses.
+- A. Yes
+- B. No
+**A:** A. Yes. Both directions can be screened.
+
+**Q5093.** Yes or No: Responsible AI only matters after a system is released.
+- A. Yes
+- B. No
+**A:** B. No. It applies from design onwards.
+
+**Q5094.** Yes or No: Telling users that content was AI-generated supports transparency.
+- A. Yes
+- B. No
+**A:** A. Yes. People know its origin.
+
+**Q5095.** Yes or No: An AI system can be held accountable instead of the people who deploy it.
+- A. Yes
+- B. No
+**A:** B. No. People and organisations remain accountable.
