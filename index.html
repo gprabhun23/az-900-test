@@ -1,4 +1,12 @@
-<!doc<title>Azure exam flashcards</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Azure exam flashcards</title>
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
 <meta name="claude:search" content="Interactive flashcard trainer for Microsoft Azure certification exams with 3,111 question and answer cards for AZ-900, AI-901 and AZ-305. Pick a deck by exam topic, tap to reveal each answer, mark it Got it or Review again, and missed cards come back until learned. Works like a spaced-repetition study app; progress is remembered in the browser.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
@@ -96,6 +104,28 @@ h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mu
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .card.mc .choice{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .card.mc{touch-action:pan-y}
+/* UI polish */
+:root{--bad:#c62f3b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bad:#ff7a85}}
+:root[data-theme="dark"]{--bad:#ff7a85}
+.seg{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:10px}
+h1+.sub{font-size:.92rem}
+.deck,.btn,.choice{transition:border-color .15s,background-color .15s,transform .15s}
+.deck:active,.btn:not(:disabled):active{transform:scale(.99)}
+.study{gap:12px}
+.card{padding:18px 16px;gap:14px}
+.q{font-size:1.22rem}
+.choices{gap:8px}
+.choice{padding:12px;font-size:.95rem;line-height:1.4;background:var(--surface);border-width:1.5px}
+.choice.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--surface))}
+.choice.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--surface))}
+.choice.wrong .k{background:var(--bad);border-color:var(--bad)}
+.choice:disabled:not(.right):not(.wrong){opacity:.55}
+:root[data-theme="dark"] .choice .k{color:var(--muted)}
+.choice.right .k,.choice.wrong .k{color:var(--bg)}
+.verdict.no{color:var(--bad)}
+.actions .verdict{grid-column:1/-1;text-align:center}
+@media (hover:none){.act kbd{display:none}}
 </style>
 <div class="wrap" id="app"><p class="sub">Loading cards…</p></div>
 <script>
@@ -271,10 +301,11 @@ function fromQuestion(c){
     if(hits.length!==1)continue;
     var o=parts.map(cap);return{opts:o,right:o[hits[0]]}}
   return null}
+function sameWords(x,y){function w(s){return s.split(" ").filter(function(t){return t!=="the"&&t!=="a"&&t!=="an"})}var p=w(x),q=w(y);if(p.length>q.length){var t=p;p=q;q=t}return p.length>0&&p.every(function(v){return q.indexOf(v)>=0})}
 function distract(c,need){
   var ca=clean(c.a),cn=norm(ca),short=ca.length<=45;
   function ok(d){if(d.id===c.id||d.e!==c.e||ynLabel(d.a))return false;var t=clean(d.a),dn=norm(t);
-    if(!dn||dn===cn||dn.indexOf(cn)>=0||cn.indexOf(dn)>=0)return false;
+    if(!dn||dn===cn||dn.indexOf(cn)>=0||cn.indexOf(dn)>=0)return false;if(sameWords(cn,dn))return false;
     if(short)return t.length<=60;return t.length>=ca.length*0.4&&t.length<=ca.length*2.2}
   var sec=[],part=[],all=[];
   cards.forEach(function(d){if(!ok(d))return;if(d.s===c.s)sec.push(d);else if(d.p===c.p)part.push(d);else all.push(d)});
@@ -309,12 +340,11 @@ function renderMC(w,c){
     if(done){b.disabled=true;if(t===r.right)b.classList.add("right");else if(i===sess.picked)b.classList.add("wrong")}
     b.onclick=function(){pick(i)};swipe(b,0,function(){pick(i)});list.appendChild(b)});
   card.appendChild(list);
-  if(done){var a=el("div","ans");a.appendChild(el("div","verdict "+(sess.ok?"ok":"no"),sess.ok?"Correct":"Not quite. This card will come back."));
-    a.appendChild(el("p",null,c.a));card.appendChild(a)}
+  if(done){var a=el("div","ans");    a.appendChild(el("p",null,c.a));card.appendChild(a)}
   else card.appendChild(el("p","note","Swipe or tap an option. If two look right, choose the best match."));
   if(done){card.appendChild(el("p","note",sess.ok?"Moving on…":"Swipe left for the next question."));swipe(card,-1,nextMC)}
   w.appendChild(card);app.appendChild(w);
-  if(done){var bar=el("div","actions"),inn=el("div","in"),n=el("button","act show");n.innerHTML="Next<kbd>Enter</kbd>";n.onclick=nextMC;inn.appendChild(n);bar.appendChild(inn);app.appendChild(bar);n.focus({preventScroll:true})}}
+  if(done){var bar=el("div","actions"),inn=el("div","in"),n=el("button","act show");n.innerHTML="Next<kbd>Enter</kbd>";n.onclick=nextMC;inn.appendChild(el("div","verdict "+(sess.ok?"ok":"no"),sess.ok?"✓ Correct":"✗ Not quite. This card will come back."));inn.appendChild(n);bar.appendChild(inn);app.appendChild(bar);n.focus({preventScroll:true})}}
 function pick(i){
   if(sess.picked!=null)return;var id=sess.queue[0],r=makeOpts(byId[id]);
   sess.picked=i;sess.ok=r.opts[i]===r.right;var cur=sess,turn=sess.turn=(sess.turn||0)+1;
@@ -343,5 +373,6 @@ fetch("cards.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(fun
 }).catch(function(){app.textContent="";app.appendChild(el("p","sub","The cards could not be loaded. Reload the page to try again."))});
 })();
 </script>
+
 </body>
 </html>
